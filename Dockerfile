@@ -1,25 +1,25 @@
-FROM ghcr.io/plankanban/planka:base-latest as server-dependencies
+FROM planka:base as server-dependencies
 
 WORKDIR /app
 
 COPY server/package.json server/package-lock.json .
 
-RUN npm install npm@latest --global \
+RUN npm install && npm clean-install --omit=dev \
   && npm clean-install --omit=dev
 
-FROM node:lts AS client
+FROM node:lts-alpine3.16 AS client
 
 WORKDIR /app
 
 COPY client/package.json client/package-lock.json .
 
-RUN npm install npm@latest --global \
+RUN npm install \
   && npm clean-install --omit=dev
 
 COPY client .
 RUN DISABLE_ESLINT_PLUGIN=true npm run build
 
-FROM ghcr.io/plankanban/planka:base-latest
+FROM planka:base
 
 RUN apk del vips-dependencies --purge
 
